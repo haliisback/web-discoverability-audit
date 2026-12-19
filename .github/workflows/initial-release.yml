@@ -1,0 +1,30 @@
+name: Publish initial release
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/initial-release.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository == 'haliisback/web-discoverability-audit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: haliisback/web-discoverability-audit
+    steps:
+      - name: Publish v0.1.0 once
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh release view v0.1.0 --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release create v0.1.0 --repo "$GH_REPO" \
+              --target '8b8a6f94e90bbfefe3ff507d22d64d6e373e46f7' \
+              --title 'v0.1.0 — Initial public release' \
+              --notes 'First public version of the MIT-licensed Python CLI. Includes single-page SEO metadata checks, canonical and noindex directives, JSON-LD syntax checks, robots.txt crawler access, JSON output, and offline tests. This is an early diagnostic tool, not an indexing or AI citation predictor. See README and CHANGELOG for setup and limitations.'
+          fi
+          gh release view v0.1.0 --repo "$GH_REPO" --json url,isDraft,tagName,targetCommitish
