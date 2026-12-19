@@ -29,13 +29,35 @@ Output is JSON. A **review** result suggests manual inspection; it is not necess
 
 This is a single-page static HTML audit, not a full site crawler, JavaScript renderer, search ranking tracker, or AI citation predictor. It does not verify indexation, rich result eligibility, accessibility compliance, sitemap contents, or whether bots actually visit a URL. The robots.txt parser is Python's standard library implementation; crawler-specific behavior may differ. The tool uses an ordinary audit user agent and makes a page and robots.txt request with a 2 MB per-response limit. Run only against sites you are authorized to inspect. Never expose this CLI as an unrestricted public URL-fetching server.
 
+## Example report
+
+An illustrative excerpt for a page whose title is present but whose canonical link is missing:
+
+```json
+{
+  "check": "title",
+  "status": "pass",
+  "detail": ["Example Domain"]
+}
+```
+
+```json
+{
+  "check": "canonical",
+  "status": "review",
+  "detail": []
+}
+```
+
+Use the JSON report in your own QA scripts, compare pages across releases, or investigate crawler restrictions. This is an educational audit signal, not an SEO ranking score.
+
 ## Development
 
 ```sh
 python3 -m unittest discover -s tests -v
 ```
 
-Contributions are welcome: open an issue describing a reproducible problem or proposed check. Include a minimal fixture, a test, and documentation for new behavior. Please do not include credentials, private URLs, or customer data.
+Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, test expectations and starter tasks. Use [GitHub Issues](https://github.com/haliisback/web-discoverability-audit/issues) to report a bug or propose a check. Please do not include credentials, private URLs, or customer data.
 
 ## Roadmap
 
