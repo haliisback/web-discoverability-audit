@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Discoverability Audit — Know how your site is seen</title>
+<meta name="description" content="Open-source, dependency-free website discoverability diagnostics for search, AI crawlers and CI workflows. Explore 50+ checks and an offline crawler policy matrix.">
+<meta property="og:title" content="Web Discoverability Audit">
+<meta property="og:description" content="Inspect how your website communicates with search and AI crawlers, without guessing.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f7f8f4">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script src="/demo-data.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header wrap">
+  <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>discoverability<span class="brand-sub"> audit</span></span></a>
+  <nav aria-label="Main navigation"><a href="#demo">Demo</a><a href="#checks">Diagnostics</a><a href="#install">Install</a></nav>
+  <a class="button outline github" href="https://github.com/haliisback/web-discoverability-audit">GitHub <span aria-hidden="true">↗</span></a>
+</header>
+<main id="main">
+<section class="hero wrap">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="signal"></span> OPEN SOURCE · MIT LICENSE</p>
+    <h1>Know how your<br class="wide"> website is <em>seen.</em></h1>
+    <p class="intro">Inspect the signals your site sends to search engines and AI crawlers. Audit HTML, robots.txt and sitemaps, catch regressions, and run repeatable checks in CI.</p>
+    <div class="actions"><a class="button primary" href="#install">Get started <span aria-hidden="true">→</span></a><a class="button secondary" href="#demo">Explore live demo</a></div>
+    <p class="small muted">Python 3.10+ · No runtime dependencies · No API key</p>
+  </div>
+  <div class="hero-art" aria-label="Example crawler policy report">
+    <div class="terminal"><div class="terminal-top"><span class="dots"><i></i><i></i><i></i></span><span>discoverability-audit</span><span>v0.5.0</span></div>
+      <div class="terminal-code"><span class="prompt">$</span> web-discoverability-audit <span class="green">--deep</span><br><span class="dim"> &nbsp;› analyzing saved HTML…</span></div>
+      <div class="terminal-body"><div class="terminal-heading"><span>Discoverability report</span><span class="sample-tag">EXAMPLE</span></div><div class="terminal-url">https://example.org/docs</div>
+        <div class="terminal-results"><div><span class="dot pass"></span> Page metadata <small>PASS</small></div><div><span class="dot pass"></span> Canonical URL <small>PASS</small></div><div><span class="dot warn"></span> Social image <small class="orange">REVIEW</small></div><div><span class="dot pass"></span> Crawler directives <small>PASS</small></div></div>
+        <div class="code-footer">Advisory signals, not a ranking score.</div></div></div>
+    <div class="floating"><span class="mini-icon">↗</span><div><strong>Search &amp; AI visibility</strong><small>Inspect, compare, improve.</small></div></div>
+  </div>
+</section>
+<section class="metrics wrap" aria-label="Project capabilities">
+<div><strong>50</strong><span>Extended diagnostics</span></div><div><strong>7</strong><span>Selected crawler agents</span></div><div><strong>100</strong><span>Pages per offline audit</span></div><div><strong>0</strong><span>Runtime dependencies</span></div>
+</section>
+<section class="section wrap" id="demo">
+<div class="section-top"><div><p class="eyebrow">INTERACTIVE DEMO</p><h2>See the policy difference.</h2></div><p>Explore a real, precomputed report from synthetic robots.txt fixtures. No live website is queried.</p></div>
+<div class="demo-card"><div class="demo-sidebar"><p class="demo-label">Sample policy</p><div class="segmented" role="group" aria-label="Select policy version"><button data-policy="current" class="selected" aria-pressed="true">Current</button><button data-policy="previous" aria-pressed="false">Previous</button></div><p class="demo-label path-label">Page path</p><div id="paths" class="paths" role="group" aria-label="Page path"></div><a href="/sample-matrix.html" class="text-link" target="_blank" rel="noopener">Open full HTML report ↗</a></div>
+<div class="demo-main"><div class="demo-head"><div><small>ROBOTS.TXT INTERPRETATION</small><h3 id="demo-url">example.org/private</h3></div><div class="legend"><span><i class="dot pass"></i> Allowed</span><span><i class="dot warn"></i> Blocked</span></div></div><div id="matrix-rows" aria-live="polite"></div><div class="demo-foot" id="demo-summary"></div></div></div>
+<p class="small muted note">This result is a local Python parser interpretation, not proof that a crawler accesses, indexes, or cites a page.</p>
+</section>
+<section class="section feature-section"><div class="wrap"><div class="section-top"><div><p class="eyebrow">BUILT FOR PRACTICAL QA</p><h2>One tool. A clearer picture.</h2></div><p>Use the same repeatable checks from your local terminal or your build pipeline.</p></div>
+<div class="features">
+<article><span class="feature-icon">⌁</span><h3>Technical metadata</h3><p>Review canonical links, robots directives, structured data, language hints, social metadata and HTML quality.</p></article>
+<article><span class="feature-icon">▥</span><h3>Crawler policy matrix</h3><p>Compare selected web search, AI search and model-development crawlers across up to 100 paths.</p></article>
+<article><span class="feature-icon">⊞</span><h3>Multi-page audits</h3><p>Inspect local HTML snapshots and XML sitemaps without fetching listed pages. Use manifests for batch QA.</p></article>
+<article><span class="feature-icon">⇄</span><h3>Regression detection</h3><p>Compare same-page reports and set explicit requirements before a deployment. Keep reports in your CI artifacts.</p></article>
+<article><span class="feature-icon">⌘</span><h3>Developer integrations</h3><p>Use the GitHub Action, or follow integration guides for static Next.js exports and WordPress snapshots.</p></article>
+<article><span class="feature-icon">◇</span><h3>Privacy by design</h3><p>Offline modes work with supplied files. No cloud account or API credentials required.</p></article></div></div></section>
+<section id="checks" class="section wrap">
+<div class="section-top"><div><p class="eyebrow">CHECK EXPLORER</p><h2>Inspect what matters.</h2></div><p>Browse all 50 opt-in diagnostics. Each is an advisory signal; a review is not necessarily an error.</p></div>
+<div class="explorer"><div class="explorer-bar"><label class="search-label"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search diagnostics…" aria-label="Search diagnostics"></label><label class="filter-label"><span class="sr-only">Category</span><select id="category"><option value="all">All categories</option></select></label><span id="result-count" aria-live="polite">50 checks</span></div><div id="check-grid" class="check-grid"></div></div>
+</section>
+<section id="install" class="section install-section"><div class="wrap install-grid"><div><p class="eyebrow">GET STARTED</p><h2>From clone to<br>first audit.</h2><p class="intro">Install directly from GitHub. Run an audit locally, use a saved HTML file or try the included examples.</p><a class="button outline" href="https://github.com/haliisback/web-discoverability-audit/blob/main/README.md">Read the full documentation ↗</a></div><div class="install-code"><div class="install-head"><span>TERMINAL</span><button id="copy">Copy commands</button></div><pre id="install-command">git clone https://github.com/haliisback/web-discoverability-audit.git
+cd web-discoverability-audit
+python3 -m pip install .
+web-discoverability-audit https://example.org/docs --local-file examples/before.html --deep</pre><p>Uses a synthetic local example, with no network request during the audit.</p></div></div></section>
+<section class="section wrap contribute"><div><p class="eyebrow">OPEN SOURCE</p><h2>Build a more discoverable web.</h2><p>Test a fixture, propose a diagnostic, or help improve documentation. Contributions and feedback are welcome.</p></div><div class="actions"><a class="button primary" href="https://github.com/haliisback/web-discoverability-audit/issues">Explore open issues ↗</a><a class="button outline" href="https://github.com/haliisback/web-discoverability-audit/blob/main/CONTRIBUTING.md">Contribute</a></div></section>
+</main>
+<footer class="wrap footer"><span>Web Discoverability Audit · MIT License</span><div><a href="https://github.com/haliisback/web-discoverability-audit">Source</a><a href="https://github.com/haliisback/web-discoverability-audit/blob/main/SECURITY.md">Security</a></div></footer>
+</body>
+</html>

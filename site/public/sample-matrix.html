@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Crawler policy matrix</title>
+<style>body{font:16px system-ui,sans-serif;margin:2rem;color:#182322;background:#f8faf9}
+main{max-width:1200px;margin:auto}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;background:white}
+th,td{padding:.75rem;border:1px solid #cddad6;text-align:left;white-space:nowrap}thead{background:#e6eeeb}
+.allowed{background:#e1f5e9;color:#164d2d}.blocked{background:#fff2e7;color:#853710}
+p{max-width:80ch;line-height:1.5}h1{margin-bottom:.3rem}caption{text-align:left;padding:.6rem}
+</style></head><body><main><h1>Crawler policy matrix</h1><p>https://example.org</p>
+<p>3 paths · 7 crawlers · 1 changed decisions (if a baseline was supplied).</p>
+<div class="scroll"><table><caption>Access indicated by the supplied robots.txt file</caption><thead>
+<tr><th rowspan="2" scope="col">Path</th><th scope="colgroup" colspan="2">Web search</th><th scope="colgroup" colspan="3">AI search</th><th scope="colgroup" colspan="2">Model development</th></tr><tr><th scope="col">Googlebot</th><th scope="col">Bingbot</th><th scope="col">OAI-SearchBot</th><th scope="col">Claude-SearchBot</th><th scope="col">PerplexityBot</th><th scope="col">GPTBot</th><th scope="col">ClaudeBot</th></tr></thead><tbody><tr><th scope="row">/</th><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td></tr><tr><th scope="row">/docs</th><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td></tr><tr><th scope="row">/private</th><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="allowed">Allowed</td><td class="blocked">Blocked · changed</td><td class="allowed">Allowed</td></tr></tbody>
+</table></div><p>Local Python RobotFileParser interpretation only. Crawler-specific rules, wildcard patterns and actual access enforcement can differ. This is not an indexing, citation, consent or security guarantee.</p></main></body></html>
