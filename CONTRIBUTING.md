@@ -20,6 +20,10 @@ No runtime dependencies are necessary. Prefer standard-library code and local fi
 
 A successful contribution is reproducible and does not overstate what an audit check proves. Do not include credentials, private site URLs, personal data, or customer reports. Avoid claiming that technical checks guarantee indexation or AI citations.
 
+## Reproducible integration examples
+
+See [docs/ci.md](docs/ci.md). Contributions should preserve offline mode and include a test for any new quality gate or report format change. Review [security information](SECURITY.md) before proposing network features.
+
 ## Review checklist
 
 - [ ] Tests pass locally.

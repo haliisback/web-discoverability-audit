@@ -1,5 +1,7 @@
 # Web Discoverability Audit
 
+[![Tests](https://github.com/haliisback/web-discoverability-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/haliisback/web-discoverability-audit/actions/workflows/tests.yml)
+
 An open-source, dependency-free Python CLI for inspecting website metadata, crawler directives and XML sitemaps. Designed for website owners, developers and SEO practitioners.
 
 ## Quick start
@@ -29,7 +31,20 @@ web-discoverability-audit https://example.com/sitemap.xml --sitemap --limit 1000
 
 This fetches only the supplied sitemap. The report covers URL sets and sitemap indexes, invalid and duplicate locations, sample locations, and whether the examination was truncated. It does not fetch child sitemaps or listed pages; DTD/entity declarations are rejected. The 2 MB response cap and default 1,000-entry examination limit keep the diagnostic bounded. Increase the entry limit up to 50,000 when appropriate.
 
-## Checks in version 0.2
+### Audit a local build without network access
+
+```sh
+web-discoverability-audit https://example.org/docs --local-file examples/before.html --robots-file examples/robots.txt > baseline.json
+web-discoverability-audit https://example.org/docs --local-file examples/after-regression.html --baseline baseline.json --fail-on-regression > current.json
+```
+
+The example deliberately removes the canonical link and adds noindex. The second
+command reports both regressions and exits with status 2. Choose an explicit gate
+with `--require canonical --require title` to fail when a chosen check is missing
+or needs review. Offline reports cannot check live redirects or response headers.
+See the [CI guide](docs/ci.md) for integration examples and exit codes.
+
+## Checks in version 0.3
 
 - HTTP status and final URL after redirects
 - Page title, description, H1, language, canonical URL and viewport
@@ -40,12 +55,13 @@ This fetches only the supplied sitemap. The report covers URL sets and sitemap i
 - robots.txt access rules for search and AI crawlers, plus declared sitemap URLs
 - Basic hreflang checks when alternate language links are present (not a full hreflang validation)
 - Explicit XML sitemap inspection with bounded entry examination
+- Offline HTML and XML diagnostics, optional local robots.txt, same-page regression comparison and configurable CI quality gates
 
 Output is JSON. A **review** result suggests manual inspection; it is not necessarily an error. Empty image alt text can be appropriate for decorative images. Crawler access is reported as unknown if robots.txt cannot be retrieved.
 
 ## Scope and limitations
 
-The default mode audits a single static HTML page; sitemap mode inspects a single XML document. Neither is a full site crawler, JavaScript renderer, search ranking tracker, or AI citation predictor. The tool does not verify indexation, rich result eligibility, accessibility compliance, sitemap schema compliance, or whether bots actually visit a URL. Hreflang diagnostics do not validate return links or language codes. The robots.txt parser is Python's standard library implementation; crawler-specific behavior may differ. The tool uses an ordinary audit user agent and makes a page and robots.txt request with a 2 MB per-response limit. Run only against sites you are authorized to inspect. Never expose this CLI as an unrestricted public URL-fetching server.
+The default mode audits a single static HTML page; sitemap mode inspects a single XML document. Neither is a full site crawler, JavaScript renderer, search ranking tracker, or AI citation predictor. The tool does not verify indexation, rich result eligibility, accessibility compliance, sitemap schema compliance, or whether bots actually visit a URL. Hreflang diagnostics do not validate return links or language codes. The robots.txt parser is Python's standard library implementation; crawler-specific behavior may differ. The tool uses an ordinary audit user agent and makes a page and robots.txt request with a 2 MB per-response limit. Run only against sites you are authorized to inspect. Never expose this CLI as an unrestricted public URL-fetching server. See [security information](SECURITY.md).
 
 ## Example report
 

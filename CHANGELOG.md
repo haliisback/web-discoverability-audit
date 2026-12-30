@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — Offline CI and regression diagnostics (2026-12-31)
+
+- Audit local UTF-8 HTML and sitemap files without network requests, with optional local robots.txt.
+- Compare same-page reports and gate CI on regressions or explicit check requirements.
+- Improve URL validation, duplicate title detection, nonempty Open Graph checks and strict JSON constants.
+- Add reproducible demo pages, CI integration guide and security documentation.
+- Expand offline tests to 32 cases.
+
 ## 0.2.0 — Sitemap diagnostics and packaging (2026-12-31)
 
 - Explicit sitemap mode: inspect one XML URL set or sitemap index without crawling referenced URLs.

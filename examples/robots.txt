@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+User-agent: GPTBot
+Disallow: /private
+Sitemap: https://example.org/sitemap.xml
