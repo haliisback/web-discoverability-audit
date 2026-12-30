@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — Multi-page CI integration (2026-12-31)
+
+- Add offline manifest auditing with per-page and global gates, 100-page and 20 MB aggregate limits.
+- Add a reusable composite GitHub Action with bounded workspace paths and retained failure reports.
+- Add synthetic passing/failing manifest fixtures and integration documentation for Next.js and WordPress.
+- Provide manual distribution build and optional trusted PyPI publishing workflow.
+- Expand offline tests to 46 cases.
+
 ## 0.3.0 — Offline CI and regression diagnostics (2026-12-31)
 
 - Audit local UTF-8 HTML and sitemap files without network requests, with optional local robots.txt.

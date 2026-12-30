@@ -10,9 +10,10 @@ from urllib.request import Request, urlopen
 from urllib.robotparser import RobotFileParser
 from sitemap import inspect_sitemap
 from regression import compare_reports, evaluate_requirements
+from batch import audit_manifest
 
 MAX_BYTES = 2_000_000
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 USER_AGENT = f"WebDiscoverabilityAudit/{VERSION}"
 BOTS = ("Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ClaudeBot", "Claude-SearchBot", "PerplexityBot")
 
@@ -194,6 +195,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url", nargs="?")
     parser.add_argument("--version", action="version", version=VERSION)
+    parser.add_argument("--manifest", help="Audit a JSON manifest of local HTML files (no network).")
     parser.add_argument("--local-file", help="Audit an existing UTF-8 HTML or sitemap file without network requests.")
     parser.add_argument("--robots-file", help="Optional local robots.txt for offline HTML audit.")
     parser.add_argument("--baseline", help="Compare outcomes to a previous same-page HTML JSON report.")
@@ -203,8 +205,18 @@ def main():
     parser.add_argument("--limit", type=int, default=1000, help="Maximum sitemap entries examined (1–50000).")
     parser.add_argument("--timeout", type=int, default=10, choices=range(1, 61), metavar="SECONDS")
     args = parser.parse_args()
+    if args.manifest:
+        if args.url or args.local_file or args.robots_file or args.baseline or args.require or args.sitemap or args.fail_on_regression:
+            parser.error("--manifest cannot be combined with single-page audit options")
+        try:
+            report = audit_manifest(args.manifest, read_local, offline_audit)
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            return 1 if report["summary"]["error"] else (2 if report["summary"]["review"] else 0)
+        except (OSError, ValueError, RecursionError) as error:
+            print(f"Manifest audit failed: {error}", file=sys.stderr)
+            return 1
     if not args.url:
-        parser.error("a URL is required")
+        parser.error("a URL or --manifest is required")
     if not 1 <= args.limit <= 50_000:
         parser.error("--limit must be between 1 and 50000")
     if args.fail_on_regression and not args.baseline:

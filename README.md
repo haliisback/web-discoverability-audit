@@ -44,7 +44,18 @@ with `--require canonical --require title` to fail when a chosen check is missin
 or needs review. Offline reports cannot check live redirects or response headers.
 See the [CI guide](docs/ci.md) for integration examples and exit codes.
 
-## Checks in version 0.3
+### Audit multiple pages and integrate with CI
+
+```sh
+web-discoverability-audit --manifest examples/manifest.json
+```
+
+Use a manifest to audit up to 100 generated or saved pages in one run with
+explicit per-page and global requirements. This mode stays offline and bounds
+aggregate input. A reusable GitHub composite action can enforce the checks in a
+build. See [integrations for GitHub Actions, Next.js and WordPress](docs/integrations.md).
+
+## Checks in version 0.4
 
 - HTTP status and final URL after redirects
 - Page title, description, H1, language, canonical URL and viewport
@@ -84,6 +95,10 @@ An illustrative excerpt for a page whose title is present but whose canonical li
 ```
 
 Use the JSON report in your own QA scripts, compare pages across releases, or investigate crawler restrictions. This is an educational audit signal, not an SEO ranking score.
+
+## Package publication
+
+Installation from a checkout is supported; see the [maintainer publishing guide](docs/publishing.md) for the manual build and trusted publishing process.
 
 ## Development
 

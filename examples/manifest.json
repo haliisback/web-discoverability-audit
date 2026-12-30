@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "required_checks": ["title", "canonical", "noindex_directives"],
+  "robots_file": "robots.txt",
+  "pages": [
+    {"url": "https://example.org/docs", "file": "before.html"}
+  ]
+}

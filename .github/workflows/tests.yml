@@ -28,3 +28,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           web-discoverability-audit --version
+      - name: Verify composite action against synthetic fixture
+        id: audit
+        uses: ./
+        with:
+          manifest: examples/manifest.json
+          report: ci-discoverability-report.json
+      - name: Check generated report
+        run: python -c 'import json; assert json.load(open("ci-discoverability-report.json"))["summary"]["pass"] == 1'

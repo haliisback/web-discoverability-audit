@@ -11,7 +11,7 @@ input with access to secrets or sensitive internal networks.
 For CI checks on untrusted pages, use offline mode with local UTF-8 fixtures.
 It makes no network requests. Both network and local input reads are capped
 at 2 MB per document. Sitemap parsing rejects DTD/entity declarations and does
-not follow links to other documents.
+not follow links to other documents. Manifest mode constrains resolved input paths to the manifest directory, caps the page count at 100 and checks a 20 MB aggregate file-size budget. These checks are not a sandbox for malicious concurrent file changes or arbitrary CI code.
 
 Reports may include URLs and metadata from inspected documents. Review and
 redact reports before sharing them publicly.

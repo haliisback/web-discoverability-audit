@@ -1,0 +1,25 @@
+name: "Web Discoverability Audit"
+description: "Audit generated HTML and enforce selected discoverability checks without fetching websites."
+inputs:
+  manifest:
+    description: "Path to a version 1 JSON manifest relative to the calling workspace."
+    required: true
+  report:
+    description: "Output JSON file path."
+    default: "discoverability-report.json"
+outputs:
+  report:
+    description: "Path to the generated report."
+    value: ${{ steps.audit.outputs.report }}
+runs:
+  using: "composite"
+  steps:
+    - name: Audit manifest
+      id: audit
+      shell: bash
+      env:
+        AUDIT_MANIFEST: ${{ inputs.manifest }}
+        AUDIT_REPORT: ${{ inputs.report }}
+      run: |
+        set -euo pipefail
+        python "$GITHUB_ACTION_PATH/action_runner.py" --manifest "$AUDIT_MANIFEST" --report "$AUDIT_REPORT"
