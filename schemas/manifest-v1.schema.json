@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Web Discoverability Audit offline manifest (version 1)",
+  "type": "object",
+  "required": ["version", "pages"],
+  "properties": {
+    "version": {"const": 1},
+    "required_checks": {"$ref": "#/$defs/requirements"},
+    "robots_file": {"$ref": "#/$defs/robots"},
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["url", "file"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Absolute HTTP(S) page URL; checked by the offline audit."
+          },
+          "file": {"$ref": "#/$defs/localFile"},
+          "robots_file": {"$ref": "#/$defs/robots"},
+          "required_checks": {"$ref": "#/$defs/requirements"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "requirements": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "\\S"}
+    },
+    "localFile": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path relative to the manifest directory; existence and containment are checked at runtime."
+    },
+    "robots": {
+      "anyOf": [{"$ref": "#/$defs/localFile"}, {"type": "null"}],
+      "description": "Local robots file; null disables robots inspection for this page or sets no global default."
+    }
+  }
+}

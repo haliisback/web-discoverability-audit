@@ -24,6 +24,46 @@ any listed URLs. Limits: 100 pages, 2 MB per document, 20 MB aggregate input.
 A per-page `required_checks` list adds to global requirements; a local
 `robots_file` can be specified globally or per page.
 
+### Validate a manifest before auditing
+
+The [version 1 JSON Schema](../schemas/manifest-v1.schema.json) describes the
+manifest's structure for editor assistance and optional preflight validation.
+A page inherits the global `robots_file` unless it specifies its own; a
+page-level `null` disables robots inspection. Unknown check names are accepted
+as strings and produce a failed requirement when absent from the report.
+Unrecognized object properties are ignored by the runtime.
+
+The schema checks the version, page count and field types, including nonempty
+strings and nonblank check names. It does not inspect the filesystem, enforce
+relative path containment (including symlinks), check that files exist, measure
+the individual or aggregate byte limits, check URL uniqueness by page, or
+validate absolute HTTP(S) URLs. Those checks remain part of the audit itself.
+The schema uses the documented numeric version 1, not a JSON boolean (the
+runtime's numeric equality check currently also accepts `true`). It also
+validates global fields even when every page overrides them.
+
+For example, [manifest.json](../examples/manifest.json) passes both structural
+validation and the audit, while [manifest-invalid.json](../examples/manifest-invalid.json)
+fails structural validation. [manifest-failing.json](../examples/manifest-failing.json)
+has valid structure but fails its audit quality gate. To try the optional
+schema validator in a development environment:
+
+```sh
+python -m pip install "jsonschema>=4.18,<5"
+python - examples/manifest.json <<'EOF_SCHEMA'
+import json
+import sys
+from pathlib import Path
+from jsonschema import validate
+
+validate(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")),
+         json.loads(Path("schemas/manifest-v1.schema.json").read_text(encoding="utf-8")))
+EOF_SCHEMA
+```
+
+Repeat with `examples/manifest-invalid.json` to see a validation error. No schema-validation dependency is required
+to install or run Web Discoverability Audit.
+
 ## Next.js static export
 
 For a project using `output: 'export'`, build with your project's normal command
