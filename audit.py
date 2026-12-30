@@ -1,4 +1,4 @@
-"""Dependency-free single-page discoverability audit."""
+"""Dependency-free web discoverability and sitemap diagnostics."""
 import argparse
 import json
 import re
@@ -8,9 +8,11 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 from urllib.robotparser import RobotFileParser
+from sitemap import inspect_sitemap
 
 MAX_BYTES = 2_000_000
-USER_AGENT = "WebDiscoverabilityAudit/0.1"
+VERSION = "0.2.0"
+USER_AGENT = f"WebDiscoverabilityAudit/{VERSION}"
 BOTS = ("Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ClaudeBot", "Claude-SearchBot", "PerplexityBot")
 
 
@@ -25,6 +27,7 @@ class Page(HTMLParser):
         self.images = []
         self.links = []
         self.lang = ""
+        self.hreflangs = []
         self.capture = None
         self.buffer = []
 
@@ -38,6 +41,8 @@ class Page(HTMLParser):
                 self.meta.setdefault(key, []).append(a.get("content") or "")
         elif tag == "link" and "canonical" in (a.get("rel") or "").lower().split():
             self.canonicals.append(a.get("href") or "")
+        elif tag == "link" and "alternate" in (a.get("rel") or "").lower().split() and "hreflang" in a:
+            self.hreflangs.append((a.get("hreflang") or "", a.get("href") or ""))
         elif tag == "img":
             self.images.append(a)
         elif tag == "a" and a.get("href"):
@@ -100,6 +105,14 @@ def inspect_html(html, url, headers=None):
     origin = urlsplit(url).netloc
     internal = {urljoin(url, link) for link in page.links if urlsplit(urljoin(url, link)).netloc == origin and urlsplit(urljoin(url, link)).scheme in ("http", "https")}
     record("internal_links", bool(internal), {"count": len(internal)})
+    if page.hreflangs:
+        langs = [lang.lower().strip() for lang, _ in page.hreflangs]
+        invalid = sum(not lang or not href.strip() or
+                      urlsplit(urljoin(url, href)).scheme not in ("http", "https")
+                      for lang, href in page.hreflangs)
+        record("hreflang_basic", not invalid and len(set(langs)) == len(langs),
+               {"entries": len(langs), "invalid": invalid,
+                "duplicate_languages": len(langs) - len(set(langs))})
     return checks
 
 
@@ -141,11 +154,24 @@ def audit(url, timeout=10):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("url")
+    parser.add_argument("url", nargs="?")
+    parser.add_argument("--version", action="version", version=VERSION)
+    parser.add_argument("--sitemap", action="store_true", help="Inspect the URL as one XML sitemap; do not crawl listed URLs.")
+    parser.add_argument("--limit", type=int, default=1000, help="Maximum sitemap entries examined (1–50000).")
     parser.add_argument("--timeout", type=int, default=10, choices=range(1, 61), metavar="SECONDS")
     args = parser.parse_args()
+    if not args.url:
+        parser.error("a URL is required")
+    if not 1 <= args.limit <= 50_000:
+        parser.error("--limit must be between 1 and 50000")
     try:
-        print(json.dumps(audit(args.url, args.timeout), indent=2, ensure_ascii=False))
+        if args.sitemap:
+            final, status, _, xml = fetch(args.url, args.timeout)
+            report = {"requested_url": args.url, "final_url": final,
+                      "http_status": status, "sitemap": inspect_sitemap(xml, args.limit)}
+        else:
+            report = audit(args.url, args.timeout)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
     except (URLError, OSError, ValueError) as error:
         print(f"Audit failed: {error}", file=sys.stderr)
         return 1
@@ -154,3 +180,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+

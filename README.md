@@ -1,6 +1,6 @@
 # Web Discoverability Audit
 
-A small open-source, dependency-free Python CLI for inspecting how a web page exposes metadata and crawler directives. Designed for website owners, developers and SEO practitioners.
+An open-source, dependency-free Python CLI for inspecting website metadata, crawler directives and XML sitemaps. Designed for website owners, developers and SEO practitioners.
 
 ## Quick start
 
@@ -13,7 +13,23 @@ python3 audit.py https://example.com
 python3 audit.py https://example.com --timeout 15 > report.json
 ```
 
-## Checks in version 0.1
+You can also install the CLI from a local checkout:
+
+```sh
+python3 -m pip install .
+web-discoverability-audit --version
+web-discoverability-audit https://example.com
+```
+
+### Inspect a sitemap
+
+```sh
+web-discoverability-audit https://example.com/sitemap.xml --sitemap --limit 1000
+```
+
+This fetches only the supplied sitemap. The report covers URL sets and sitemap indexes, invalid and duplicate locations, sample locations, and whether the examination was truncated. It does not fetch child sitemaps or listed pages; DTD/entity declarations are rejected. The 2 MB response cap and default 1,000-entry examination limit keep the diagnostic bounded. Increase the entry limit up to 50,000 when appropriate.
+
+## Checks in version 0.2
 
 - HTTP status and final URL after redirects
 - Page title, description, H1, language, canonical URL and viewport
@@ -22,12 +38,14 @@ python3 audit.py https://example.com --timeout 15 > report.json
 - JSON-LD parseability (not schema.org compliance)
 - Image alt attributes and internal links
 - robots.txt access rules for search and AI crawlers, plus declared sitemap URLs
+- Basic hreflang checks when alternate language links are present (not a full hreflang validation)
+- Explicit XML sitemap inspection with bounded entry examination
 
 Output is JSON. A **review** result suggests manual inspection; it is not necessarily an error. Empty image alt text can be appropriate for decorative images. Crawler access is reported as unknown if robots.txt cannot be retrieved.
 
 ## Scope and limitations
 
-This is a single-page static HTML audit, not a full site crawler, JavaScript renderer, search ranking tracker, or AI citation predictor. It does not verify indexation, rich result eligibility, accessibility compliance, sitemap contents, or whether bots actually visit a URL. The robots.txt parser is Python's standard library implementation; crawler-specific behavior may differ. The tool uses an ordinary audit user agent and makes a page and robots.txt request with a 2 MB per-response limit. Run only against sites you are authorized to inspect. Never expose this CLI as an unrestricted public URL-fetching server.
+The default mode audits a single static HTML page; sitemap mode inspects a single XML document. Neither is a full site crawler, JavaScript renderer, search ranking tracker, or AI citation predictor. The tool does not verify indexation, rich result eligibility, accessibility compliance, sitemap schema compliance, or whether bots actually visit a URL. Hreflang diagnostics do not validate return links or language codes. The robots.txt parser is Python's standard library implementation; crawler-specific behavior may differ. The tool uses an ordinary audit user agent and makes a page and robots.txt request with a 2 MB per-response limit. Run only against sites you are authorized to inspect. Never expose this CLI as an unrestricted public URL-fetching server.
 
 ## Example report
 
@@ -53,6 +71,8 @@ Use the JSON report in your own QA scripts, compare pages across releases, or in
 
 ## Development
 
+The tests use offline fixtures and mocked requests; they do not require access to a live website.
+
 ```sh
 python3 -m unittest discover -s tests -v
 ```
@@ -61,9 +81,10 @@ Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, te
 
 ## Roadmap
 
-- Sitemap analysis with bounded crawl limits
-- Additional metadata and multilingual checks
+- Opt-in sitemap index traversal with an explicit origin and request budget
+- More complete multilingual metadata and reciprocal hreflang checks
 - Optional rendered HTML mode
 - More detailed crawler-policy interpretation and structured-data validation
 
 Released under the MIT license.
+

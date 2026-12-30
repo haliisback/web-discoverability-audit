@@ -16,7 +16,7 @@ No runtime dependencies are necessary. Prefer standard-library code and local fi
 - Add a test for canonical URLs that are relative, duplicated, or malformed.
 - Document a realistic example of interpreting crawler access and noindex directives.
 - Improve metadata extraction for repeated or empty tags.
-- Propose a bounded sitemap parser that does not fetch arbitrary URLs automatically.
+- Add offline sitemap fixtures and test malformed or partially populated sitemap entries.
 
 A successful contribution is reproducible and does not overstate what an audit check proves. Do not include credentials, private site URLs, personal data, or customer reports. Avoid claiming that technical checks guarantee indexation or AI citations.
 
@@ -26,3 +26,4 @@ A successful contribution is reproducible and does not overstate what an audit c
 - [ ] New or changed behavior has a fixture or a reproducible test.
 - [ ] README or usage documentation explains relevant limitations.
 - [ ] Changes are small enough to review and are compatible with the MIT license.
+
