@@ -11,9 +11,11 @@ from urllib.robotparser import RobotFileParser
 from sitemap import inspect_sitemap
 from regression import compare_reports, evaluate_requirements
 from batch import audit_manifest
+from deep_checks import inspect_deep
+from crawler_matrix import policy_matrix, render_matrix
 
 MAX_BYTES = 2_000_000
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 USER_AGENT = f"WebDiscoverabilityAudit/{VERSION}"
 BOTS = ("Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ClaudeBot", "Claude-SearchBot", "PerplexityBot")
 
@@ -157,11 +159,13 @@ def inspect_robots(url, text):
     }
 
 
-def audit(url, timeout=10):
+def audit(url, timeout=10, deep=False):
     final, status, headers, html = fetch(url, timeout)
     if not any(k.lower() == "content-type" and ("text/html" in v.lower() or "application/xhtml+xml" in v.lower()) for k,v in headers.items()):
         raise ValueError("The final URL did not return an HTML content type.")
     report = {"requested_url": url, "final_url": final, "http_status": status, "checks": inspect_html(html, final, headers)}
+    if deep:
+        report["deep_checks"] = inspect_deep(html, final)
     robots_url = urljoin(final, "/robots.txt")
     try:
         _, _, _, robots = fetch(robots_url, timeout)
@@ -181,11 +185,14 @@ def read_local(path):
     return data.decode("utf-8-sig")
 
 
-def offline_audit(url, path, robots_path=None):
+def offline_audit(url, path, robots_path=None, deep=False):
     if not resolve_web_url(url, url):
         raise ValueError("Offline audit requires an absolute HTTP(S) page URL.")
+    html = read_local(path)
     report = {"requested_url": url, "final_url": url, "source": "local_html",
-              "http_status": None, "checks": inspect_html(read_local(path), url)}
+              "http_status": None, "checks": inspect_html(html, url)}
+    if deep:
+        report["deep_checks"] = inspect_deep(html, url)
     report["robots"] = ({"status": "local", **inspect_robots(url, read_local(robots_path))}
                         if robots_path else {"status": "not_checked", "crawler_access": None})
     return report
@@ -195,6 +202,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url", nargs="?")
     parser.add_argument("--version", action="version", version=VERSION)
+    parser.add_argument("--deep", action="store_true", help="Add 50 advisory HTML diagnostics to a single-page report.")
+    parser.add_argument("--crawler-matrix", action="store_true", help="Compare crawler access across local robots.txt paths.")
+    parser.add_argument("--path", action="append", default=[], help="Origin-relative path for crawler matrix; repeat.")
+    parser.add_argument("--previous-robots", help="Optional previous local robots.txt for comparison.")
+    parser.add_argument("--format", choices=("json", "html"), default="json", help="HTML export is available for crawler matrix.")
     parser.add_argument("--manifest", help="Audit a JSON manifest of local HTML files (no network).")
     parser.add_argument("--local-file", help="Audit an existing UTF-8 HTML or sitemap file without network requests.")
     parser.add_argument("--robots-file", help="Optional local robots.txt for offline HTML audit.")
@@ -205,6 +217,21 @@ def main():
     parser.add_argument("--limit", type=int, default=1000, help="Maximum sitemap entries examined (1–50000).")
     parser.add_argument("--timeout", type=int, default=10, choices=range(1, 61), metavar="SECONDS")
     args = parser.parse_args()
+    if args.crawler_matrix:
+        if not args.url or not args.local_file or not args.path or args.manifest or args.sitemap or args.deep or args.robots_file or args.baseline or args.require or args.fail_on_regression:
+            parser.error("crawler matrix requires origin, --local-file robots.txt, and --path; do not combine other modes")
+        try:
+            prev = read_local(args.previous_robots) if args.previous_robots else None
+            report = policy_matrix(args.url, args.path, read_local(args.local_file), prev)
+            print(render_matrix(report) if args.format == "html" else json.dumps(report, indent=2, ensure_ascii=False))
+            return 0
+        except (OSError, ValueError, RecursionError) as error:
+            print(f"Matrix failed: {error}", file=sys.stderr)
+            return 1
+    if args.path or args.previous_robots or args.format != "json":
+        parser.error("--path, --previous-robots and HTML format require --crawler-matrix")
+    if args.deep and (args.manifest or args.sitemap):
+        parser.error("--deep is available only for a single HTML page")
     if args.manifest:
         if args.url or args.local_file or args.robots_file or args.baseline or args.require or args.sitemap or args.fail_on_regression:
             parser.error("--manifest cannot be combined with single-page audit options")
@@ -236,9 +263,9 @@ def main():
             report = {"requested_url": args.url, "final_url": final,
                       "http_status": status, "sitemap": inspect_sitemap(xml, args.limit)}
         elif args.local_file:
-            report = offline_audit(args.url, args.local_file, args.robots_file)
+            report = offline_audit(args.url, args.local_file, args.robots_file, deep=True) if args.deep else offline_audit(args.url, args.local_file, args.robots_file)
         else:
-            report = audit(args.url, args.timeout)
+            report = audit(args.url, args.timeout, deep=True) if args.deep else audit(args.url, args.timeout)
         failed = False
         if args.baseline:
             report["comparison"] = compare_reports(json.loads(read_local(args.baseline)), report)

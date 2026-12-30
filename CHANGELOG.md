@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 — Extended diagnostics and crawler policy matrix (2026-12-31)
+
+- Add 50 opt-in advisory HTML checks across seven categories.
+- Add offline crawler matrix across seven agents and up to 100 paths, with previous-file comparison.
+- Export a safe, script-free HTML matrix and JSON results.
+- Document limitations and all checks; test a review fixture for each of the 50 diagnostics.
+- Expand the offline suite to 54 unittest methods.
+
 ## 0.4.0 — Multi-page CI integration (2026-12-31)
 
 - Add offline manifest auditing with per-page and global gates, 100-page and 20 MB aggregate limits.

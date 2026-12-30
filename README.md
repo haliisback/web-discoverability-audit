@@ -55,7 +55,22 @@ explicit per-page and global requirements. This mode stays offline and bounds
 aggregate input. A reusable GitHub composite action can enforce the checks in a
 build. See [integrations for GitHub Actions, Next.js and WordPress](docs/integrations.md).
 
-## Checks in version 0.4
+### Extended technical diagnostics and crawler policy comparison
+
+```sh
+web-discoverability-audit https://example.org/docs --local-file examples/before.html --deep
+web-discoverability-audit https://example.org --crawler-matrix --local-file examples/robots.txt --path / --path /private --format html > matrix.html
+```
+
+The opt-in deep suite provides 50 advisory checks across document structure,
+canonicals, international SEO, crawler directives, social metadata, structured
+data and HTML quality. [See every diagnostic](docs/deep-diagnostics.md).
+
+The crawler matrix compares seven crawler agents across explicit paths, with
+optional previous-policy comparison and a standalone HTML export. See the
+[crawler policy guide](docs/crawler-matrix.md).
+
+## Checks in version 0.5
 
 - HTTP status and final URL after redirects
 - Page title, description, H1, language, canonical URL and viewport

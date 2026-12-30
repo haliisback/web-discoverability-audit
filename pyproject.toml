@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "web-discoverability-audit"
-version = "0.4.0"
+version = "0.5.0"
 description = "Dependency-free website metadata, crawler and sitemap diagnostics"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -29,4 +29,4 @@ Repository = "https://github.com/haliisback/web-discoverability-audit"
 Issues = "https://github.com/haliisback/web-discoverability-audit/issues"
 
 [tool.setuptools]
-py-modules = ["audit", "sitemap", "regression", "batch"]
+py-modules = ["audit", "sitemap", "regression", "batch", "deep_checks", "crawler_matrix"]
